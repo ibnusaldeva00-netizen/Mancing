@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mancing Empang Live</title>
+<meta name="claude:search" content="Game mancing 3D otomatis di empang Indonesia bergaya live TikTok. Sampai sepuluh pemancing bernama masuk lewat gift simulasi, menunggu antrean, dan menarik ikan lokal dengan suara komentator.">
+<style>
+:root{box-sizing:border-box;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#10201c;color:#fff;font:13px/1.3 system-ui,sans-serif;display:flex;justify-content:center;overflow:hidden}
+#app{position:relative;width:min(100%,56.25vh);height:100%;overflow:hidden}
+canvas{display:block;touch-action:manipulation}input{min-width:0}
+.a{position:absolute}
+.box{background:#0008;border-radius:12px;padding:5px 9px}
+#info{top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:6px;align-items:flex-start}
+#msg{top:13%;left:10px;right:10px;text-align:center;font-size:21px;font-weight:900;text-shadow:0 2px 6px #000,0 0 3px #000;pointer-events:none}
+.tag{position:absolute;transform:translate(-50%,-100%);background:#000a;border-radius:8px;padding:2px 6px;text-align:center;white-space:nowrap;font-size:11px;font-weight:700;pointer-events:none}
+#ctl{left:8px;right:8px;bottom:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+button,input{border:0;border-radius:10px;font:700 12px system-ui;padding:9px 4px;color:#fff;background:#000b}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #ffd66b}
+#nama{grid-column:1/-1;min-width:0;padding-left:10px}
+#start{left:15%;right:15%;top:45%;background:#fe2c55;font-size:20px;padding:16px;border-radius:30px}
+</style></head><body>
+<div id="app">
+<div id="tags"></div>
+<div class="a" id="info"><div class="box" id="top3">Juara: belum ada</div><div class="box" id="queue">Antrean: 0</div></div>
+<div class="a" id="msg">Kirim gift untuk ikut mancing!</div>
+<div class="a" id="ctl">
+<input id="user" placeholder="Username TikTok (tanpa @)" aria-label="Username TikTok" style="grid-column:1/-1"><input id="key" type="password" placeholder="API key Euler Stream" aria-label="API key" style="grid-column:span 2"><button id="con">Sambung TikTok</button>
+<input id="nama" placeholder="Nama pengirim gift" maxlength="14" aria-label="Nama pengirim gift">
+<button data-g="0">🌹 Mawar</button><button data-g="1">🍩 Donat</button><button data-g="2">🦁 Singa</button>
+<button id="auto">Demo: nyala</button><button id="snd">Suara: nyala</button><button id="hide">Sembunyikan</button>
+</div>
+<button class="a" id="start">Mulai live</button>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),app=$('app'),rnd=a=>a[Math.random()*a.length|0];
+const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));app.prepend(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color(0x9fd3e6);S.fog=new THREE.Fog(0x9fd3e6,35,75);
+const C=new THREE.PerspectiveCamera(62,.56,.1,100);
+S.add(new THREE.HemisphereLight(0xffffff,0x4a5a30,.95));
+const sun=new THREE.DirectionalLight(0xfff0c8,.6);sun.position.set(5,10,4);S.add(sun);
+function M(g,c,x,y,z,p=S){const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);p.add(m);return m}
+const Box=(a,b,c)=>new THREE.BoxGeometry(a,b,c),Cyl=(a,b,h)=>new THREE.CylinderGeometry(a,b,h,8),Ball=r=>new THREE.SphereGeometry(r,10,8),Cone=(r,h,s=10)=>new THREE.ConeGeometry(r,h,s),V=(x,y,z)=>new THREE.Vector3(x,y,z);
+M(Box(70,.2,70),0x5f8a3a,0,-.5,-10);
+M(Box(8,.1,16),0x4f8a72,0,-.36,-4);
+const water=M(new THREE.PlaneGeometry(8,16,16,32),0x5c9c86,0,0,-4);water.rotation.x=-Math.PI/2;water.material.transparent=true;water.material.opacity=.85;
+[[-4.7,-4,1.4,17.4],[4.7,-4,1.4,17.4],[0,4.7,8,1.4],[0,-12.4,8,.8]].forEach(([x,z,w,d])=>M(Box(w,.5,d),0x9c7444,x,0,z));
+function saung(x,z){[-1.4,1.4].forEach(a=>[-1,1].forEach(b=>M(Cyl(.1,.1,2.4),0xb59a52,x+a,1.2,z+b)));M(Cone(2.7,1.3,4),0x6b4a2a,x,3,z).rotation.y=Math.PI/4;M(Box(3,.2,2),0x8b653a,x,.6,z)}
+saung(-3,-16);saung(3.5,-17);
+[[-8,-12],[-7,-3],[8,-10],[7,-1],[0,-20],[9,-18],[-9,-19]].forEach(([x,z],i)=>{const h=4+i%3;M(Cyl(.15,.3,h),0x7a5a38,x,h/2-.5,z);for(let k=0;k<6;k++){const g=new THREE.Group();g.position.set(x,h-.5,z);g.rotation.y=k;S.add(g);M(Box(2.2,.06,.45),0x2f7a35,1,-.2,0,g).rotation.z=-.35}});
+
+const SPOT=[[-1.7,4.6],[1.7,4.6],[-4.4,1.6],[4.4,1.6],[-4.4,-2],[4.4,-2],[-4.4,-5.6],[4.4,-5.6],[-4.4,-9.2],[4.4,-9.2]];
+const COL=[0x2f6fb0,0xb0402f,0x2d8a55,0x8a3f9a,0xd08a1f,0x1f7f8a,0xc2487a,0x4a4fb5,0x7a7a2a,0x444444];
+// ikan per ukuran: nama, warna, kg min, kg max
+const F=[[['Mujair',0x6d7560,.2,.6],['Nila',0x9aa3a8,.3,.8]],[['Lele',0x3a352c,.9,2],['Ikan Mas',0xe89b2a,1,2.5]],[['Gurame',0xb98d86,3,5],['Patin',0xaab8c8,4,7]],[['Toman',0x1f4a4a,8,13],['Patin Babon',0x8090b0,10,18]]];
+const SZ=['Kecil','Sedang','Besar','BABON'],RATE=[[50,30,15,5],[25,35,30,10],[5,20,40,35]],GIFT=['🌹','🍩','🦁'];
+const TXT={join:['Wih, {n} ikut mancing. Semangat!','{n} sudah duduk, lempar kailnya!','Selamat datang {n}, semoga hoki!'],
+idle:['Aduh, bosan nih. Ikannya pada tidur ya?','Sabar, sabar. Nunggu ikan itu seperti nunggu balasan chat.','Umpannya kurang wangi kayaknya.','Kopi mana kopi? Ngantuk nih.','Ayo dong ikan, masa dianggurin.','Yang mau ikut mancing, kirim gift ya teman-teman!'],
+bite:['Strike! Strike! {n} dapat tarikan!','Nah, pelampung {n} tenggelam!'],
+c:[['Yah, {n} dapat {f} kecil. Lumayan buat lauk.','Imut banget {f} punya {n}.'],['Mantap {n}, {f} ukuran sedang!','Lumayan nih, {f} {k} kilo.'],['Wadidaw! {f} besar, {k} kilo! Keren {n}!','Joran {n} sampai melengkung! {f} besar!'],['Babooon! Gila! {n} dapat {f} {k} kilo! Satu empang geger!']]};
+
+let on=false,sound=true,demo=true,T=0,shake=0,quiet=0,demoT=1;
+const queue=[],slot=Array(10).fill(null),score={},parts=[];
+function say(t,now){if(!sound||!window.speechSynthesis)return;if(now)speechSynthesis.cancel();else if(speechSynthesis.speaking)return;
+const u=new SpeechSynthesisUtterance(t);u.lang='id-ID';const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('id'));if(v)u.voice=v;u.rate=1.08;u.pitch=1.15;speechSynthesis.speak(u);quiet=0}
+let ac;
+function beep(f,d,at=0,type='triangle'){if(!sound||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d)}
+const line=(k,a)=>rnd(TXT[k]).replace('{n}',a.name).replace('{f}',a.f).replace('{k}',String(a.kg).replace('.',','));
+function msg(t){$('msg').textContent=t}
+function splash(p,n){for(let i=0;i<n;i++){const m=M(Ball(.09),0xdff6ff,p.x,.1,p.z);parts.push({m,v:V((Math.random()-.5)*4,2+Math.random()*4,(Math.random()-.5)*4),t:1.2})}beep(140,.3,0,'sawtooth')}
+function confetti(){for(let i=0;i<90;i++){const m=M(Box(.15,.15,.02),rnd(COL),(Math.random()-.5)*7,6+Math.random()*3,-2+Math.random()*4);parts.push({m,v:V((Math.random()-.5),0,0),t:3})}}
+function fish(c,s){const g=new THREE.Group();M(Ball(.5),c,0,0,0,g).scale.set(1.8,.8,.55);M(Cone(.45,.6,4),c,-1.1,0,0,g).rotation.z=-Math.PI/2;M(Cone(.25,.4,4),c,0,.45,0,g);[-.24,.24].forEach(z=>M(Ball(.08),0x000000,.6,.12,z,g));g.scale.setScalar(s);S.add(g);return g}
+
+function seat(i,p){const [x,z]=SPOT[i],g=new THREE.Group();g.position.set(x,.25,z);S.add(g);
+M(Cyl(.25,.35,.8),COL[i],0,.4,0,g);M(Ball(.27),0xc68c63,0,1.05,0,g);M(Cone(.55,.3),0xd9b65c,0,1.36,0,g);
+const inX=i<2?x:x-Math.sign(x)*(1.8+(i%4)*.3),inZ=i<2?2:z,end=V(inX,.05,inZ),tip=V((x*2+inX)/3,2.1,(z*2+inZ)/3),hand=V(x,.9,z);
+const rod=new THREE.Line(new THREE.BufferGeometry().setFromPoints([hand,tip]),new THREE.LineBasicMaterial({color:0x222222}));
+const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([tip,tip]),new THREE.LineBasicMaterial({color:0xffffff}));
+const bob=M(Ball(.16),0xff3030,tip.x,tip.y,tip.z);ln.frustumCulled=false;S.add(rod,ln);
+const tag=document.createElement('div');tag.className='tag';$('tags').append(tag);
+slot[i]={...p,g,end,tip,rod,ln,bob,tag,st:'lempar',t:0,x,z};say(line('join',p))}
+function leave(i){const a=slot[i];[a.g,a.rod,a.ln,a.bob,a.fm].forEach(o=>o&&S.remove(o));a.tag.remove();slot[i]=null}
+function gift(g,name){queue.push({name:name||rnd(['Dewi','Bang Jago','Ujang','Sari','Pakde Joyo','Rizky','Ayu','Kang Asep','Mbak Tini','Budi','Wawan','Neng Lia'])+' '+(Math.random()*90+10|0),gift:g});beep(880,.15);beep(1320,.2,.12)}
+function roll(g){let r=Math.random()*100;return RATE[g].findIndex(w=>(r-=w)<0)}
+
+function step(a,i,d){a.t+=d;const b=a.bob.position;let s='';
+if(a.st=='lempar'){const k=Math.min(a.t,1);b.lerpVectors(a.tip,a.end,k);b.y+=Math.sin(k*Math.PI)*1.5;if(k==1){a.st='tunggu';a.t=0;a.w=5+Math.random()*12;splash(a.end,4)}}
+else if(a.st=='tunggu'){b.y=.05+Math.sin(T*3+i)*.04;s='menunggu...';if(a.t>a.w){a.st='tarik';a.t=0;a.s=roll(a.gift);const f=rnd(F[a.s]);a.f=f[0];a.c=f[1];a.kg=+(f[2]+Math.random()*(f[3]-f[2])).toFixed(1);say(line('bite',a),true);beep(660,.1);beep(660,.1,.15)}}
+else if(a.st=='tarik'){const n=1.2+a.s*1.3;b.set(a.end.x+Math.sin(T*(9+a.s*3))*.15*(a.s+1),-.05,a.end.z+Math.cos(T*7)*.2);s='STRIKE!';
+if(Math.random()<d*(1+a.s*3))splash(b,2+a.s);
+if(a.t>n){a.st='naik';a.t=0;a.fm=fish(a.c,[.45,.75,1.15,1.8][a.s]);splash(b,8+a.s*12);say(rnd(TXT.c[a.s]).replace('{n}',a.name).replace('{f}',a.f).replace('{k}',String(a.kg).replace('.',',')),true);
+msg(GIFT[a.gift]+' '+a.name+': '+a.f+' '+a.kg+' kg ('+SZ[a.s]+')');[523,659,784,1047].slice(0,a.s+1).forEach((f,j)=>beep(f,.3,j*.13));if(a.s==3){confetti();shake=1.5}
+score[a.name]=(score[a.name]||0)+a.kg;$('top3').innerText='Juara\n'+Object.entries(score).sort((x,y)=>y[1]-x[1]).slice(0,3).map((e,j)=>(j+1)+'. '+e[0]+' '+e[1].toFixed(1)+' kg').join('\n')}}
+else{const dur=[1.8,2.6,3.5,5][a.s],k=Math.min(a.t/dur,1),f=a.fm;b.copy(a.tip);s=a.f+' '+a.kg+' kg';
+if(a.s==0){f.position.lerpVectors(a.end,V(a.x,1.8,a.z),k);f.position.y+=Math.sin(k*Math.PI);f.rotation.z=Math.sin(T*20)*.3}
+else if(a.s==1){f.position.lerpVectors(a.end,V(a.x,2.2,a.z),k);f.position.y+=Math.sin(k*Math.PI)*2.5;f.rotation.z=Math.min(k*1.5,1)*Math.PI*4}
+else if(a.s==2){f.position.lerpVectors(a.end,V(a.x/2,3,a.z),Math.min(k*2,1));f.position.y+=Math.abs(Math.sin(k*9))*1.2*(1-k);f.rotation.set(Math.sin(T*12)*.6,T*2,Math.sin(T*16)*.4)}
+else{const m=Math.min(k*2.5,1);f.position.lerpVectors(a.end,V(0,4.2,0),m);f.position.y+=Math.sin(m*Math.PI)*2;f.rotation.set(0,T*1.8,Math.sin(T*8)*.35);f.scale.setScalar(1.8+Math.sin(T*10)*.1);if(k<.5&&Math.random()<d*12)splash(a.end,5)}
+if(k==1){leave(i);return}}
+a.ln.geometry.setFromPoints([a.tip,a.st=='naik'?a.fm.position:b]);
+const p=V(a.x,2.1,a.z).project(C);a.tag.style.left=Math.max(10,Math.min(90,(p.x+1)*50))+'%';a.tag.style.top=(1-p.y)*50+'%';a.tag.innerText=GIFT[a.gift]+' '+a.name+(s?'\n'+s:'')}
+
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{gift(+b.dataset.g,$('nama').value.trim());$('nama').value=''});
+$('start').onclick=()=>{on=true;$('start').remove();try{ac=new AudioContext()}catch(e){}say('Halo semuanya, selamat datang di pemancingan! Kirim gift untuk ikut mancing.',true)};
+$('auto').onclick=e=>{demo=!demo;e.target.textContent='Demo: '+(demo?'nyala':'mati')};
+$('snd').onclick=e=>{sound=!sound;e.target.textContent='Suara: '+(sound?'nyala':'mati');if(!sound&&window.speechSynthesis)speechSynthesis.cancel()};
+$('hide').onclick=()=>{$('ctl').style.display='none'};
+addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;if('123'.includes(e.key))gift(+e.key-1);if(e.key=='h')$('ctl').style.display=$('ctl').style.display=='none'?'grid':'none'});
+function size(){const w=app.clientWidth,h=app.clientHeight;R.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+
+let ws,retry;
+function connect(){const u=$('user').value.trim().replace('@',''),k=$('key').value.trim();if(!u||!k){msg('Isi username dan API key dulu');return}
+try{localStorage.setItem('tt',JSON.stringify([u,k]))}catch(e){}
+clearTimeout(retry);if(ws){ws.onclose=null;ws.close()}$('con').textContent='Menyambung...';
+ws=new WebSocket('wss://ws.eulerstream.com?uniqueId='+encodeURIComponent(u)+'&apiKey='+encodeURIComponent(k));
+ws.onopen=()=>{$('con').textContent='Tersambung';demo=false;$('auto').textContent='Demo: mati';msg('TikTok tersambung')};
+ws.onmessage=e=>{let j;try{j=JSON.parse(e.data)}catch(x){return}
+for(const m of j.messages||[]){if(m.type!='WebcastGiftMessage')continue;const d=m.data||{},g=d.giftDetails||d.gift||d.extendedGiftInfo||{};
+if((g.giftType??d.giftType)==1&&!d.repeatEnd)continue;
+const n=g.diamondCount||g.diamond_count||d.diamondCount||1;
+if(queue.length<100)gift(n>=199?2:n>=30?1:0,String(d.user?.nickname||d.user?.uniqueId||'Penonton').slice(0,14))}};
+ws.onclose=e=>{$('con').textContent='Putus, coba lagi';msg('Sambungan putus ('+e.code+'). Pastikan akun sedang live.');retry=setTimeout(connect,10000)}}
+$('con').onclick=connect;
+try{const t=JSON.parse(localStorage.getItem('tt'));if(t){$('user').value=t[0];$('key').value=t[1]}}catch(e){}
+R.domElement.ondblclick=()=>{$('ctl').style.display=$('ctl').style.display=='none'?'grid':'none'};
+const clock=new THREE.Clock();
+(function loop(){requestAnimationFrame(loop);const d=Math.min(clock.getDelta(),.05);T+=d;
+C.position.set(Math.sin(T*50)*.12*Math.max(shake,0),11.5,14);C.lookAt(0,0,-3.5);shake-=d;
+const v=water.geometry.attributes.position;for(let i=0;i<v.count;i++)v.setZ(i,Math.sin(v.getX(i)*2+T*2)*.03+Math.cos(v.getY(i)+T*1.5)*.03);v.needsUpdate=true;
+if(on){quiet+=d;demoT-=d;if(demo&&demoT<0){demoT=2+Math.random()*3;if(queue.length<6)gift([0,0,0,1,1,2][Math.random()*6|0])}
+const free=slot.indexOf(null);if(free>=0&&queue.length)seat(free,queue.shift());
+slot.forEach((a,i)=>a&&step(a,i,d));if(quiet>9)say(rnd(TXT.idle));
+$('queue').innerText='Pemancing '+slot.filter(Boolean).length+'/10\nAntrean '+queue.length+(queue.length?'\nNext: '+queue[0].name:'')}
+for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t-=d;p.v.y-=(p.t>1.5?1:9)*d;p.m.position.addScaledVector(p.v,d);if(p.t<=0){S.remove(p.m);p.m.geometry.dispose();p.m.material.dispose();parts.splice(i,1)}}
+R.render(S,C)})();
+</script></body></html>
